@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartGuard | Real-time Incident Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="pulsing-dot"></span>
+                <h1>SmartGuard</h1>
+            </div>
+            <div class="header-actions">
+                <input type="file" id="video-upload-input" accept="video/*" style="display: none;">
+                <button id="upload-video-btn" class="btn btn-secondary" style="margin-right: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Upload Video
+                </button>
+                <button id="generate-report-btn" class="btn btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Generate Report
+                </button>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <!-- Stats Row -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Incidents</h3>
+                        <p class="stat-value" id="stat-total">--</p>
+                    </div>
+                </div>
+
+                <div class="stat-card high-severity-card">
+                    <div class="stat-icon red">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                            </path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">High Severity</h3>
+                        <p class="stat-value text-red" id="stat-high">--</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Today's Incidents</h3>
+                        <p class="stat-value" id="stat-today">--</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Content Grid -->
+            <section class="main-grid">
+                <!-- Video Feed -->
+                <div class="panel video-panel">
+                    <div class="panel-header">
+                        <h2>Video Analysis Feed</h2>
+                        <span class="status-badge live">Active</span>
+                    </div>
+                    <div class="video-container" style="position: relative;">
+                        <div id="cam-status"
+                            style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--color-red); font-weight: bold; font-size: 1.5rem; text-align: center; z-index: 10;">
+                            NO ACTIVE VIDEO
+                        </div>
+                        <img id="video-feed" src="/video_feed" style="width:100%; height:100%; object-fit:cover;"
+                            onerror="document.getElementById('cam-status').style.display='block'"
+                            onload="document.getElementById('cam-status').style.display='none'">
+                        <div class="scanline"></div>
+                    </div>
+                </div>
+
+                <!-- Incident Log -->
+                <div class="panel log-panel">
+                    <div class="panel-header">
+                        <h2>Recent Incidents</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="incident-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Severity</th>
+                                    <th>Zone</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incident-table-body">
+                                <tr>
+                                    <td colspan="4" class="loading-cell">Loading data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>
